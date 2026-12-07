@@ -1,0 +1,150 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f7fb;
+  color: #263238;
+}
+.container {
+  width: 95%;
+  max-width: 2000px;
+  margin: 24px auto;
+}
+nav {
+  background: #1f4e78;
+  padding: 12px 20px;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin-right: 18px;
+  font-weight: bold;
+}
+.card {
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+.toolbar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+input,
+select,
+textarea {
+  padding: 9px;
+  border: 1px solid #cfd8dc;
+  border-radius: 4px;
+}
+button,
+.btn {
+  display: inline-block;
+  border: 0;
+  border-radius: 4px;
+  background: #1f4e78;
+  color: white;
+  padding: 8px 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-danger {
+  background: #c62828;
+}
+.btn-secondary {
+  background: #607d8b;
+}
+
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  border: 1px solid #dde3e8;
+  padding: 9px;
+  text-align: left;
+}
+th {
+  background: #eaf1f7;
+}
+tr:nth-child(even) {
+  background: #fafafa;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.form-grid label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  width: 100%;
+}
+.full {
+  grid-column: 1 / -1;
+}
+.alert {
+  padding: 10px;
+  background: #fdecea;
+  color: #9c1c13;
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+.success {
+  background: #e8f5e9;
+  color: #256029;
+}
+.status-pill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.9em;
+  font-weight: bold;
+}
+.status-approved {
+  background: #e8f5e9;
+  color: #256029;
+}
+.status-pending {
+  background: #fff8e1;
+  color: #8a6d00;
+}
+.status-rejected {
+  background: #fdecea;
+  color: #9c1c13;
+}
+.status-unknown {
+  background: #eceff1;
+  color: #455a64;
+}
+.summary {
+  margin-top: 12px;
+  padding: 12px;
+  background: #eef5ff;
+  border-radius: 4px;
+}
+@media (max-width: 700px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  table {
+    font-size: 13px;
+  }
+}
