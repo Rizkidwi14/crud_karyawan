@@ -1,25 +1,43 @@
 <?php
 require_once 'koneksi.php';
 require_once 'support.php';
+
+$errors = array();
 $start = isset($_GET['start_date']) ? trim($_GET['start_date']) : '';
 $end = isset($_GET['end_date']) ? trim($_GET['end_date']) : '';
-$errors = array();
 
-if ($start !== '' && !valid_tanggal($start)) $errors[] = 'Tanggal awal tidak valid.';
-if ($end !== '' && !valid_tanggal($end)) $errors[] = 'Tanggal akhir tidak valid.';
-if ($start !== '' && $end !== '' && $start > $end) $errors[] = 'Tanggal awal tidak boleh setelah tanggal akhir.';
-$sql = 'SELECT l.*, e.full_name, e.employee_number, d.department_name FROM leave_requests l JOIN employees e ON e.id=l.employee_id JOIN departments d ON d.id=e.department_id';
+if ($start !== '' && !valid_tanggal($start)) {
+  $errors[] = 'Tanggal awal tidak valid.';
+}
+if ($end !== '' && !valid_tanggal($end)) {
+  $errors[] = 'Tanggal akhir tidak valid.';
+}
+if ($start !== '' && $end !== '' && $start > $end) {
+  $errors[] = 'Tanggal awal tidak boleh setelah tanggal akhir.';
+}
+
+$sql = 'SELECT l.*, e.full_name, e.employee_number, d.department_name
+  FROM leave_requests l
+  JOIN employees e ON e.id = l.employee_id
+  JOIN departments d ON d.id = e.department_id';
+
 $where = array();
 if (!$errors) {
   if ($start !== '' && $start === $end) {
     $where[] = "l.start_date = '" . bersihkan($start) . "'";
   } else {
-    if ($start !== '') $where[] = "l.start_date >= '" . bersihkan($start) . "'";
-    if ($end !== '') $where[] = "l.start_date <= '" . bersihkan($end) . "'";
+    if ($start !== '') {
+      $where[] = "l.start_date >= '" . bersihkan($start) . "'";
+    }
+    if ($end !== '') {
+      $where[] = "l.start_date <= '" . bersihkan($end) . "'";
+    }
   }
 }
-if ($where) $sql .= ' WHERE ' . implode(' AND ', $where);
-$sql .= ' ORDER BY l.start_date DESC';
+if ($where) {
+  $sql = $sql . ' WHERE ' . implode(' AND ', $where);
+}
+$sql = $sql . ' ORDER BY l.start_date DESC';
 $result = mysql_query($sql, $koneksi);
 $count = 0;
 $statusClasses = array(
@@ -39,11 +57,21 @@ $statusClasses = array(
 </head>
 
 <body>
-  <nav><a href="index.php">Karyawan</a><a href="tambah.php">Tambah Karyawan</a><a href="cuti.php">Pengajuan Cuti</a><a href="cuti_tambah.php">Ajukan Cuti</a></nav>
+  <nav>
+    <a href="index.php">Karyawan</a>
+    <a href="tambah.php">Tambah Karyawan</a>
+    <a href="cuti.php">Pengajuan Cuti</a>
+    <a href="cuti_tambah.php">Ajukan Cuti</a>
+  </nav>
+
   <div class="container">
     <div class="card">
       <h1>Daftar Pengajuan Cuti</h1>
-      <?php foreach ($errors as $err): ?><div class="alert"><?php echo e($err); ?></div><?php endforeach; ?>
+
+      <?php foreach ($errors as $error): ?>
+        <div class="alert"><?php echo e($error); ?></div>
+      <?php endforeach; ?>
+
       <form method="get" class="toolbar">
         <label>Dari
           <input type="date" name="start_date" value="<?php echo e($start); ?>">
@@ -68,7 +96,15 @@ $statusClasses = array(
           </tr>
         </thead>
         <tbody>
-          <?php while ($row = mysql_fetch_array($result)): $count++; ?><tr>
+          <?php
+          while ($row = mysql_fetch_array($result)):
+            $count++;
+            $statusKey = strtolower($row['status']);
+            $statusClass = isset($statusClasses[$statusKey])
+              ? $statusClasses[$statusKey]
+              : 'status-unknown';
+          ?>
+            <tr>
               <td><?php echo e($row['full_name']); ?></td>
               <td><?php echo e($row['employee_number']); ?></td>
               <td><?php echo e($row['department_name']); ?></td>
@@ -76,13 +112,19 @@ $statusClasses = array(
               <td><?php echo e($row['end_date']); ?></td>
               <td><?php echo e($row['reason']); ?></td>
               <td>
-                <span class="status-pill <?php echo isset($statusClasses[strtolower($row['status'])]) ? $statusClasses[strtolower($row['status'])] : 'status-unknown'; ?>"><?php echo e($row['status']); ?></span>
+                <span class="status-pill <?php echo e($statusClass); ?>">
+                  <?php echo e($row['status']); ?>
+                </span>
               </td>
               <td><?php echo e(substr($row['created_at'], 0, 10)); ?></td>
-            </tr><?php endwhile; ?>
-          <?php if ($count === 0): ?><tr>
+            </tr>
+          <?php endwhile; ?>
+
+          <?php if ($count === 0): ?>
+            <tr>
               <td colspan="8">Tidak ada transaksi dalam rentang tersebut.</td>
-            </tr><?php endif; ?>
+            </tr>
+          <?php endif; ?>
         </tbody>
       </table>
       <div class="summary"><strong>Jumlah pengajuan:</strong> <?php echo $count; ?> transaksi</div>
