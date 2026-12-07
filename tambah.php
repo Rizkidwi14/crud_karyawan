@@ -1,6 +1,7 @@
 <?php
 require_once 'koneksi.php';
 require_once 'support.php';
+
 $errors = array();
 $success = '';
 $data = array(
@@ -15,13 +16,26 @@ $data = array(
 );
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  foreach ($data as $key => $value) {
-    if (isset($_POST[$key])) $data[$key] = trim($_POST[$key]);
+  foreach ($data as $fieldName => $value) {
+    if (isset($_POST[$fieldName])) {
+      $data[$fieldName] = trim($_POST[$fieldName]);
+    }
   }
 
   $hasEmptyField = false;
-  foreach (array('employee_number', 'full_name', 'email', 'phone', 'department_id', 'position', 'hire_date', 'status') as $key) {
-    if ($data[$key] === '') {
+  $requiredFields = array(
+    'employee_number',
+    'full_name',
+    'email',
+    'phone',
+    'department_id',
+    'position',
+    'hire_date',
+    'status'
+  );
+
+  foreach ($requiredFields as $fieldName) {
+    if ($data[$fieldName] === '') {
       $hasEmptyField = true;
     }
   }
@@ -42,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors[] = 'Tanggal masuk tidak valid.';
   }
 
-  if ($data['department_id'] !== '' && (int)$data['department_id'] < 1) {
+  if ($data['department_id'] !== '' && (int) $data['department_id'] < 1) {
     $errors[] = 'Departemen tidak valid.';
   }
 
@@ -53,12 +67,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   
   if (!$errors) {
     $cekNIK = mysql_query("SELECT id FROM employees WHERE employee_number='$nik' LIMIT 1", $koneksi);
-    if ($cekNIK && mysql_num_rows($cekNIK) > 0) $errors[] = 'NIK sudah digunakan.';
+    if ($cekNIK && mysql_num_rows($cekNIK) > 0) {
+      $errors[] = 'NIK sudah digunakan.';
+    }
   }
 
   if (!$errors) {
     $cekEmail = mysql_query("SELECT id FROM employees WHERE email='$email' LIMIT 1", $koneksi);
-    if ($cekEmail && mysql_num_rows($cekEmail) > 0) $errors[] = 'Email sudah digunakan.';
+    if ($cekEmail && mysql_num_rows($cekEmail) > 0) {
+      $errors[] = 'Email sudah digunakan.';
+    }
   }
 
   if (!$errors) {
@@ -67,12 +85,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $jabatan = bersihkan($data['position']);
     $tanggal = bersihkan($data['hire_date']);
     $status = bersihkan($data['status']);
-    $department_id = (int)$data['department_id'];
-    $sql = "INSERT INTO employees (employee_number,full_name,email,phone,department_id,position,hire_date,status) VALUES ('$nik','$nama','$email','$telepon',$department_id,'$jabatan','$tanggal','$status')";
+    $department_id = (int) $data['department_id'];
+    $sql = "INSERT INTO employees
+      (employee_number, full_name, email, phone, department_id, position, hire_date, status)
+      VALUES
+      ('$nik', '$nama', '$email', '$telepon', $department_id, '$jabatan', '$tanggal', '$status')";
+
     if (mysql_query($sql, $koneksi)) {
       $success = 'Data karyawan berhasil ditambahkan.';
-      $data = array('employee_number' => '', 'full_name' => '', 'email' => '', 'phone' => '', 'department_id' => '', 'position' => '', 'hire_date' => '', 'status' => 'Aktif');
-    } else $errors[] = 'Data gagal disimpan: ' . mysql_error($koneksi);
+      $data = array(
+        'employee_number' => '',
+        'full_name' => '',
+        'email' => '',
+        'phone' => '',
+        'department_id' => '',
+        'position' => '',
+        'hire_date' => '',
+        'status' => 'Aktif'
+      );
+    } else {
+      $errors[] = 'Data gagal disimpan: ' . mysql_error($koneksi);
+    }
   }
 }
 ?>
@@ -87,12 +120,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 
 <body>
-  <nav><a href="index.php">Karyawan</a><a href="tambah.php">Tambah Karyawan</a><a href="cuti.php">Pengajuan Cuti</a><a href="cuti_tambah.php">Ajukan Cuti</a></nav>
+  <nav>
+    <a href="index.php">Karyawan</a>
+    <a href="tambah.php">Tambah Karyawan</a>
+    <a href="cuti.php">Pengajuan Cuti</a>
+    <a href="cuti_tambah.php">Ajukan Cuti</a>
+  </nav>
+
   <div class="container">
     <div class="card">
       <h1>Tambah Karyawan</h1>
-      <?php foreach ($errors as $err): ?><div class="alert"><?php echo e($err); ?></div><?php endforeach; ?>
-      <?php if ($success): ?><div class="alert success"><?php echo e($success); ?></div><?php endif; ?>
+
+      <?php foreach ($errors as $error): ?>
+        <div class="alert"><?php echo e($error); ?></div>
+      <?php endforeach; ?>
+
+      <?php if ($success): ?>
+        <div class="alert success"><?php echo e($success); ?></div>
+      <?php endif; ?>
+
       <form method="post" class="form-grid">
         <div>
           <label>NIK</label>
@@ -117,8 +163,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div>
           <label>Departemen</label>
           <select name="department_id">
-            <option value="" hidden>-- Pilih --</option><?php $rs = mysql_query('SELECT id,department_name FROM departments ORDER BY department_name', $koneksi);
-                                                        while ($d = mysql_fetch_array($rs)): ?><option value="<?php echo $d['id']; ?>" <?php echo (int)$data['department_id'] === (int)$d['id'] ? 'selected' : ''; ?>><?php echo e($d['department_name']); ?></option><?php endwhile; ?>
+            <option value="" hidden>-- Pilih --</option>
+            <?php
+            $departments = mysql_query(
+              'SELECT id, department_name FROM departments ORDER BY department_name',
+              $koneksi
+            );
+            ?>
+            <?php while ($department = mysql_fetch_array($departments)): ?>
+              <option
+                value="<?php echo e($department['id']); ?>"
+                <?php if ((int) $data['department_id'] === (int) $department['id']) { ?>selected<?php } ?>
+              >
+                <?php echo e($department['department_name']); ?>
+              </option>
+            <?php endwhile; ?>
           </select>
         </div>
         <div>
