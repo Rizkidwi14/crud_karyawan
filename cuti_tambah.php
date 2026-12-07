@@ -19,19 +19,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
   }
 
+  $hasEmptyField = false;
   $requiredFields = array('employee_id', 'start_date', 'end_date', 'reason', 'status');
   foreach ($requiredFields as $fieldName) {
     if ($data[$fieldName] === '') {
-      $errors[] = 'Semua field wajib diisi.';
+      $hasEmptyField = true;
     }
+  }
+
+  if ($hasEmptyField) {
+    $errors[] = 'Semua field wajib diisi.';
   }
 
   if ((int) $data['employee_id'] < 1) {
     $errors[] = 'Karyawan tidak valid.';
   }
 
-  if (!valid_tanggal($data['start_date']) || !valid_tanggal($data['end_date'])) {
-    $errors[] = 'Format tanggal tidak valid.';
+  if (!valid_tanggal($data['start_date']) ) {
+    $errors[] = 'Format tanggal mulai tidak valid.';
+  }
+
+  if (!valid_tanggal($data['end_date'])) {
+    $errors[] = 'Format tanggal selesai tidak valid.';
   }
 
   if ($data['start_date'] !== '' &&

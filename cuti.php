@@ -127,7 +127,9 @@ $statusClasses = array(
           <?php endif; ?>
         </tbody>
       </table>
-      <div class="summary"><strong>Jumlah pengajuan:</strong> <?php echo $count; ?> transaksi</div>
+      <div class="summary">
+        <strong>Jumlah pengajuan:</strong> <?php echo $count; ?>
+      </div>
     </div>
   </div>
 </body>
